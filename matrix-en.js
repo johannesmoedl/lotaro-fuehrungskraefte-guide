@@ -182,9 +182,11 @@ async function loadLiveTrainingsEn() {
     const trainingsByCategory = await fetchArloTrainingsEn();
     for (const cat of CATEGORIES_EN) {
       const live = trainingsByCategory[cat.id];
-      if (live && live.size > 0) {
-        cat.trainings = [...live.values()].sort((a, b) => a.title.localeCompare(b.title, "en"));
-      }
+      // No ENG dates in this category right now: show a note instead of
+      // the German fallback titles.
+      cat.trainings = live && live.size > 0
+        ? [...live.values()].sort((a, b) => a.title.localeCompare(b.title, "en"))
+        : [];
     }
     renderMatrixEn();
     if (window.lucide) lucide.createIcons();
@@ -209,6 +211,9 @@ function renderMatrixEn() {
         <div class="loesung"><div class="label">More</div><div>${cat.loesung}</div></div>
       </div>
       <ul class="training-list">
+        ${cat.trainings.length === 0
+          ? `<li><div class="training-title"><span>No English dates scheduled at the moment. Please check back soon.</span></div></li>`
+          : ""}
         ${cat.trainings
           .map(
             (t) => `<li>
